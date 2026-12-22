@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cafe Meal Calorie Calculator (Unofficial, for Panera Items)</title>
+<meta name="description" content="Pick soups, sandwiches, bagels and spreads by size and see total meal calories. Free, unofficial calculator based on Panera's published nutrition figures.">
+<link rel="canonical" href="https://malikmudassar123.github.io/cafe-calorie-calculator/">
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f9;--card:#fff;--ink:#1d2330;--mute:#5a6275;--line:#d9dce5;--pop:#2f4fc4}
+@media(prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1d2029;--ink:#eceef4;--mute:#a5adbf;--line:#343947;--pop:#93a8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:32px 16px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 16px}.mute{color:var(--mute);font-size:.92rem}
+form,.meal{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+form{display:grid;gap:12px;grid-template-columns:2fr 1fr}
+label{display:grid;gap:4px;font-size:.9rem;font-weight:600}
+select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+form button{grid-column:1/-1;background:var(--pop);color:var(--card);border:0;font-weight:600;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+li span{flex:1}li button{width:auto;cursor:pointer}
+.total{font-size:1.5rem;font-weight:700;margin:12px 0 0;font-variant-numeric:tabular-nums}
+a{color:var(--pop)}:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+@media(max-width:460px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Cafe meal calorie calculator</h1>
+<p>Add what you plan to order at Panera and see the total calories for the whole meal.</p>
+<form id="f">
+<label>Item <select id="item"></select></label>
+<label>Size <select id="size"></select></label>
+<button type="submit">Add to meal</button>
+</form>
+<section class="meal" aria-live="polite">
+<ul id="list"></ul>
+<p class="mute" id="empty">Nothing added yet.</p>
+<p class="total" id="total">0 calories</p>
+<p class="mute" id="pct" style="margin:0"></p>
+</section>
+<p class="mute">Figures come from Panera's published Nutrition Guide, collected in December 2026. Recipes change and cafes vary, so check the current guide if you need exact numbers. This page does not cover allergens.</p>
+<p class="mute">Need protein, sodium or items not listed here? <a href="https://panerabreadmenuguide.com/panera-nutrition/">See the full tables we keep</a>.</p>
+<p class="mute">Unofficial. Not affiliated with or endorsed by Panera Bread.</p>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id), meal = [], flat = [];
+for (const [group, g] of Object.entries(MENU)) {
+  const og = document.createElement("optgroup"); og.label = group;
+  for (const [name, ...cal] of g.items) {
+    og.append(new Option(name, flat.length));
+    flat.push({ name, cal, sizes: g.sizes });
+  }
+  $("item").append(og);
+}
+function sizes() {
+  const it = flat[$("item").value];
+  $("size").replaceChildren(...it.sizes.map((s, i) => new Option(s + " (" + it.cal[i] + ")", i)));
+}
+function draw() {
+  $("list").replaceChildren(...meal.map((m, i) => {
+    const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
+    s.textContent = m.name + ", " + m.size.toLowerCase() + ": " + m.cal;
+    b.type = "button"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove " + m.name);
+    b.onclick = () => { meal.splice(i, 1); draw(); };
+    li.append(s, b); return li;
+  }));
+  const t = meal.reduce((a, m) => a + m.cal, 0);
+  $("empty").hidden = meal.length > 0;
+  $("total").textContent = t.toLocaleString("en-US") + " calories";
+  $("pct").textContent = t ? Math.round(t / 20) + "% of the 2,000 calories a day used for general nutrition advice" : "";
+}
+$("item").onchange = sizes;
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const it = flat[$("item").value], i = +$("size").value;
+  meal.push({ name: it.name, size: it.sizes[i], cal: it.cal[i] }); draw();
+};
+sizes(); draw();
+</script>
+</body>
+</html>
