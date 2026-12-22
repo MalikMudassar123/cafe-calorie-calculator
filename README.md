@@ -22,7 +22,7 @@ All figures are in `data.js`. Each row is an item name followed by calories in t
 
 ## Where the numbers come from
 
-Calories are from Panera's published Nutrition Guide, collected in December 2026 for [an independent reference site we run](https://panerabreadmenuguide.com/). Recipes change, so check the current guide before relying on a figure. If you spot a mistake, please open an issue.
+Calories are from Panera's published Nutrition Guide, collected in December 2026 for our independent guide to [Panera menu calories](https://panerabreadmenuguide.com/). Recipes change, so check the current guide before relying on a figure. If you spot a mistake, please open an issue.
 
 ## Disclaimer
 
